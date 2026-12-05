@@ -226,6 +226,10 @@ export async function commitFilesAtomically(params: {
             message,
             content: toBase64Utf8(file.content),
             branch,
+            author: {
+              name: authorIdentity.name,
+              email: authorIdentity.email,
+            },
             committer: {
               name: authorIdentity.name,
               email: authorIdentity.email,

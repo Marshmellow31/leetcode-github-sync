@@ -428,6 +428,9 @@ chrome.webRequest.onCompleted.addListener(
     // Throttle repeated polling checks for the same submissionId
     const lastChecked = webRequestCheckedIds.get(submissionId) ?? 0;
     if (Date.now() - lastChecked < 1200) return;
+    if (webRequestCheckedIds.size > 200) {
+      webRequestCheckedIds.clear();
+    }
     webRequestCheckedIds.set(submissionId, Date.now());
 
     setTimeout(async () => {

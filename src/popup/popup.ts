@@ -9,6 +9,8 @@ import { getLanguageMeta } from '../utils/languages.js';
 
 interface RuntimeResponse {
   ok: boolean;
+  skipped?: boolean;
+  reason?: string;
   error?: string;
   state?: ExtensionState;
   repos?: GitHubRepo[];
@@ -237,9 +239,15 @@ function renderHistory(state: ExtensionState): void {
 function render(state: ExtensionState): void {
   currentState = state;
 
+  const wasInAuthView = !el.authView.classList.contains('hidden');
+
   el.authView.classList.add('hidden');
   el.repoView.classList.add('hidden');
   el.dashboardView.classList.add('hidden');
+
+  if (wasInAuthView && state.githubToken && state.user) {
+    showInfo(null);
+  }
 
   if (!state.githubToken || !state.user) {
     el.statusPill.textContent = 'Disconnected';
@@ -520,7 +528,11 @@ function wireEvents(): void {
     el.btnSyncActiveSub.disabled = false;
     el.btnSyncActiveSub.textContent = 'Sync Now';
     if (res.ok) {
-      showInfo('Submission synced to GitHub!');
+      if (res.skipped) {
+        showInfo(res.reason || 'Sync skipped.');
+      } else {
+        showInfo('Submission synced to GitHub!');
+      }
       const stateRes = await sendMessage({ type: 'GET_STATE' });
       if (stateRes.ok && stateRes.state) render(stateRes.state);
     } else {
@@ -531,7 +543,6 @@ function wireEvents(): void {
   // Automatically update popup UI when background service worker finishes OAuth polling or syncs a problem
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local' && changes.leetsync_state?.newValue) {
-      showInfo(null);
       render(changes.leetsync_state.newValue as ExtensionState);
     }
   });
