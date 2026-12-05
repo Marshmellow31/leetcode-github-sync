@@ -1,0 +1,20 @@
+{
+  "name": "leetcode-github-sync",
+  "version": "1.0.0",
+  "description": "Chrome extension that logs in via GitHub and automatically commits accepted LeetCode solutions to your GitHub repository.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "npm run build && node scripts/package.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.313",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.8.3"
+  }
+}

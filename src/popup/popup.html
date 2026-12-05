@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LeetCode GitHub Sync</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-1.02-.01-1.85-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.58 9.58 0 0 1 12 6.84c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <div>
+            <h1 class="brand-title">LeetCode Sync</h1>
+            <p class="brand-sub">Auto-commit solved problems</p>
+          </div>
+        </div>
+        <span id="status-pill" class="status-pill status-idle">Disconnected</span>
+      </header>
+
+      <div id="error-banner" class="banner banner-error hidden" role="alert"></div>
+      <div id="info-banner" class="banner banner-info hidden" role="status"></div>
+
+      <!-- VIEW 1: AUTHENTICATION -->
+      <section id="auth-view" class="view hidden">
+        <div class="card">
+          <h2 class="card-title">Sign in with GitHub</h2>
+          <p class="muted">
+            Connect your GitHub account so every Accepted LeetCode submission commits directly to your repo and counts on your contribution graph.
+          </p>
+
+          <div class="tabs" role="tablist">
+            <button id="tab-oauth" class="tab active" type="button">GitHub OAuth</button>
+            <button id="tab-pat" class="tab" type="button">Quick Token (10s)</button>
+          </div>
+
+          <!-- OAuth Device Flow Panel -->
+          <div id="panel-oauth" class="panel">
+            <div id="oauth-setup-box">
+              <div id="oauth-client-id-group">
+                <label class="field-label" for="oauth-client-id">
+                  GitHub OAuth App Client ID
+                </label>
+                <input
+                  id="oauth-client-id"
+                  class="input"
+                  type="text"
+                  placeholder="e.g. Ov23liXXXXXXXXXXXXXX"
+                  autocomplete="off"
+                />
+                <details class="help-details">
+                  <summary>How to create a free Client ID (30s, one-time)</summary>
+                  <ol class="help-list">
+                    <li>
+                      Open
+                      <a
+                        href="https://github.com/settings/applications/new"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >GitHub New OAuth App</a
+                      >
+                    </li>
+                    <li>Set <strong>Application name</strong> to <code>LeetCode Sync</code></li>
+                    <li>Set <strong>Homepage URL</strong> &amp; <strong>Redirect URI</strong> to <code>https://localhost</code></li>
+                    <li>Check <strong>Enable Device Flow</strong> and uncheck <strong>Expire user access tokens</strong></li>
+                    <li>Click <strong>Register application</strong>, paste the <strong>Client ID</strong> above, and login</li>
+                  </ol>
+                </details>
+              </div>
+              <button id="btn-start-oauth" class="btn btn-primary btn-full" type="button">
+                Login with GitHub
+              </button>
+            </div>
+
+            <div id="oauth-pending-box" class="pending-box hidden">
+              <p class="muted-strong">Enter this code on GitHub to authorize:</p>
+              <div class="code-row">
+                <code id="device-user-code" class="user-code">----</code>
+                <button id="btn-copy-code" class="btn btn-secondary btn-sm" type="button">
+                  Copy
+                </button>
+              </div>
+              <button id="btn-open-verify" class="btn btn-primary btn-full" type="button">
+                Open GitHub Authorization
+              </button>
+              <div class="pending-footer">
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Waiting for authorization...</span>
+                <button id="btn-cancel-oauth" class="btn-link" type="button">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PAT Panel -->
+          <div id="panel-pat" class="panel hidden">
+            <label class="field-label" for="pat-input">
+              Personal Access Token (classic <code>repo</code> + <code>user:email</code>)
+            </label>
+            <input
+              id="pat-input"
+              class="input"
+              type="password"
+              placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+              autocomplete="off"
+            />
+            <p class="hint">
+              Need one?
+              <a
+                href="https://github.com/settings/tokens/new?scopes=repo,read:user,user:email&description=LeetCode%20Sync"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Generate GitHub Token with required scopes</a
+              >
+            </p>
+            <button id="btn-login-pat" class="btn btn-primary btn-full" type="button">
+              Connect with Token
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: REPO SETUP -->
+      <section id="repo-view" class="view hidden">
+        <div class="user-strip card">
+          <div class="user-info">
+            <img id="repo-user-avatar" class="avatar" alt="GitHub avatar" />
+            <div>
+              <div id="repo-user-login" class="user-login">@user</div>
+              <div id="repo-commit-email" class="user-email">email</div>
+            </div>
+          </div>
+          <button id="btn-logout-repo" class="btn btn-ghost btn-sm" type="button">Sign out</button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Link Target Repository</h2>
+          <div class="tabs">
+            <button id="tab-create-repo" class="tab active" type="button">Create New</button>
+            <button id="tab-existing-repo" class="tab" type="button">Use Existing</button>
+          </div>
+
+          <div id="panel-create-repo" class="panel">
+            <label class="field-label" for="new-repo-name">Repository Name</label>
+            <input
+              id="new-repo-name"
+              class="input"
+              type="text"
+              value="leetcode-solutions"
+              placeholder="leetcode-solutions"
+            />
+            <label class="checkbox-row">
+              <input id="new-repo-private" type="checkbox" />
+              <span>Private repository</span>
+            </label>
+            <p class="hint">
+              Tip: Public repos count on your GitHub graph immediately. For private repos, enable "Include private contributions" in GitHub profile settings.
+            </p>
+            <button id="btn-create-repo" class="btn btn-primary btn-full" type="button">
+              Create &amp; Link Repository
+            </button>
+          </div>
+
+          <div id="panel-existing-repo" class="panel hidden">
+            <div class="search-row">
+              <input
+                id="repo-search"
+                class="input"
+                type="search"
+                placeholder="Search your repositories..."
+              />
+              <button id="btn-refresh-repos" class="btn btn-secondary btn-sm" type="button">
+                Refresh
+              </button>
+            </div>
+            <div id="repo-list" class="repo-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CONNECTED DASHBOARD -->
+      <section id="dashboard-view" class="view hidden">
+        <div class="user-strip card">
+          <div class="user-info">
+            <img id="dash-user-avatar" class="avatar" alt="GitHub avatar" />
+            <div>
+              <div id="dash-user-login" class="user-login">@user</div>
+              <div id="dash-commit-email" class="user-email">email</div>
+            </div>
+          </div>
+          <button id="btn-logout-dash" class="btn btn-ghost btn-sm" type="button">Sign out</button>
+        </div>
+
+        <div class="card repo-card">
+          <div class="repo-card-top">
+            <div>
+              <div class="field-label">Linked Repository</div>
+              <a
+                id="dash-repo-link"
+                class="repo-name-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                >owner/repo</a
+              >
+              <span id="dash-repo-branch" class="badge">main</span>
+              <span id="dash-repo-vis" class="badge badge-muted">Public</span>
+            </div>
+            <button id="btn-change-repo" class="btn btn-secondary btn-sm" type="button">
+              Change
+            </button>
+          </div>
+          <p id="private-graph-tip" class="hint hidden">
+            Private repo: enable
+            <a
+              href="https://github.com/settings/profile"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Include private contributions on my profile</a
+            >
+            in GitHub Settings to show green squares publicly.
+          </p>
+        </div>
+
+        <div id="active-problem-banner" class="banner banner-info hidden"></div>
+
+        <div id="active-submission-card" class="card hidden">
+          <div class="repo-card-top">
+            <div>
+              <div class="field-label">Detected Open Submission</div>
+              <div id="active-sub-label" class="muted-strong">problem #123</div>
+            </div>
+            <button id="btn-sync-active-sub" class="btn btn-primary btn-sm" type="button">
+              Sync Now
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="stat-total" class="stat-num">0</div>
+            <div class="stat-label">Synced</div>
+          </div>
+          <div class="stat-box stat-easy">
+            <div id="stat-easy" class="stat-num">0</div>
+            <div class="stat-label">Easy</div>
+          </div>
+          <div class="stat-box stat-medium">
+            <div id="stat-medium" class="stat-num">0</div>
+            <div class="stat-label">Medium</div>
+          </div>
+          <div class="stat-box stat-hard">
+            <div id="stat-hard" class="stat-num">0</div>
+            <div class="stat-label">Hard</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Sync Settings</h2>
+          <label class="toggle-row">
+            <span>Auto-commit Accepted submissions</span>
+            <input id="setting-autosync" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>Include problem README.md</span>
+            <input id="setting-readme" type="checkbox" />
+          </label>
+          <div class="select-row">
+            <label for="setting-folder">Folder structure</label>
+            <select id="setting-folder" class="select">
+              <option value="flat">0001-two-sum/</option>
+              <option value="difficulty">Easy/0001-two-sum/</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="history-header">
+            <h2 class="card-title">Recent Commits</h2>
+            <button id="btn-clear-history" class="btn-link" type="button">Clear</button>
+          </div>
+          <div id="history-list" class="history-list">
+            <p class="muted empty-state">
+              Solve a problem on <a href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer">leetcode.com</a> and click Submit — Accepted solutions will appear here automatically.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>
