@@ -27,7 +27,7 @@ import {
 
 let deviceFlowAbortController: AbortController | null = null;
 let syncQueue: Promise<unknown> = Promise.resolve();
-const webRequestCheckedIds = new Map<string, number>();
+const webRequestTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const inFlightSubmissionIds = new Set<string>();
 
 function enqueueSync<T>(task: () => Promise<T>): Promise<T> {
@@ -417,7 +417,7 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, _sender, sendResp
   return true;
 });
 
-// Fallback network observer: detects submission checks even on unrefreshed tabs
+// Fallback network observer: trailing-edge debounce ensures the final check poll triggers sync
 chrome.webRequest.onCompleted.addListener(
   (details) => {
     if (details.tabId < 0 || details.statusCode !== 200) return;
@@ -425,20 +425,23 @@ chrome.webRequest.onCompleted.addListener(
     if (!match) return;
     const submissionId = match[1];
 
-    // Throttle repeated polling checks for the same submissionId
-    const lastChecked = webRequestCheckedIds.get(submissionId) ?? 0;
-    if (Date.now() - lastChecked < 1200) return;
-    if (webRequestCheckedIds.size > 200) {
-      webRequestCheckedIds.clear();
+    const existingTimer = webRequestTimers.get(submissionId);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
     }
-    webRequestCheckedIds.set(submissionId, Date.now());
+    if (webRequestTimers.size > 200) {
+      webRequestTimers.clear();
+    }
 
-    setTimeout(async () => {
+    const timer = setTimeout(async () => {
+      webRequestTimers.delete(submissionId);
       const state = await getExtensionState();
       if (!state.githubToken || !state.repo || !state.settings.autoSync) return;
       if (state.syncedSubmissionIds.includes(submissionId)) return;
       void sendSubmissionCheckToTab(details.tabId, submissionId).catch(() => {});
-    }, 650);
+    }, 700);
+
+    webRequestTimers.set(submissionId, timer);
   },
   { urls: ['https://leetcode.com/submissions/detail/*/check/*'] },
 );

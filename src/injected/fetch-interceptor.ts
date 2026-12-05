@@ -167,21 +167,14 @@ const CHANNEL_SOURCE = 'LEETSYNC_MAIN_WORLD';
   XMLHttpRequest.prototype.open = function (
     method: string,
     url: string | URL,
-    async?: boolean,
-    username?: string | null,
-    password?: string | null,
   ) {
     xhrMeta.set(this, {
       method: method.toUpperCase(),
       url: typeof url === 'string' ? url : url.href,
     });
-    return origOpen.call(
+    return origOpen.apply(
       this,
-      method,
-      url,
-      async ?? true,
-      username ?? null,
-      password ?? null,
+      arguments as unknown as Parameters<typeof origOpen>,
     );
   };
 

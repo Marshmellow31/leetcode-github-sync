@@ -379,31 +379,38 @@ async function handleCheckSubmissionById(
   }
 }
 
-window.addEventListener('message', (event: MessageEvent<MainWorldMessage>) => {
-  if (event.source !== window) return;
-  if (event.data?.source !== CHANNEL_SOURCE) return;
-  if (event.data?.type === 'SUBMISSION_ACCEPTED' && event.data.payload) {
-    void handleAcceptedSubmission(event.data.payload);
-  }
-});
+const CONTENT_GUARD = '__leetsyncContentInstalled';
+const winAny = window as unknown as Record<string, unknown>;
 
-chrome.runtime.onMessage.addListener(
-  (message: ContentCommandMessage, _sender, sendResponse) => {
-    if (message?.type === 'CHECK_SUBMISSION_ID' && message.submissionId) {
-      handleCheckSubmissionById(
-        message.submissionId,
-        message.titleSlug,
-        Boolean(message.manual),
-      )
-        .then((res) => sendResponse(res))
-        .catch((err) => {
-          sendResponse({
-            ok: false,
-            error: err instanceof Error ? err.message : 'Failed to sync submission.',
-          });
-        });
-      return true;
+if (!winAny[CONTENT_GUARD]) {
+  winAny[CONTENT_GUARD] = true;
+
+  window.addEventListener('message', (event: MessageEvent<MainWorldMessage>) => {
+    if (event.source !== window) return;
+    if (event.data?.source !== CHANNEL_SOURCE) return;
+    if (event.data?.type === 'SUBMISSION_ACCEPTED' && event.data.payload) {
+      void handleAcceptedSubmission(event.data.payload);
     }
-    return false;
-  },
-);
+  });
+
+  chrome.runtime.onMessage.addListener(
+    (message: ContentCommandMessage, _sender, sendResponse) => {
+      if (message?.type === 'CHECK_SUBMISSION_ID' && message.submissionId) {
+        handleCheckSubmissionById(
+          message.submissionId,
+          message.titleSlug,
+          Boolean(message.manual),
+        )
+          .then((res) => sendResponse(res))
+          .catch((err) => {
+            sendResponse({
+              ok: false,
+              error: err instanceof Error ? err.message : 'Failed to sync submission.',
+            });
+          });
+        return true;
+      }
+      return false;
+    },
+  );
+}

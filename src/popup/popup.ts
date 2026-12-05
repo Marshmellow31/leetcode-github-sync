@@ -17,7 +17,14 @@ interface RuntimeResponse {
 }
 
 async function sendMessage(message: RuntimeMessage): Promise<RuntimeResponse> {
-  return (await chrome.runtime.sendMessage(message)) as RuntimeResponse;
+  try {
+    return (await chrome.runtime.sendMessage(message)) as RuntimeResponse;
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Extension background service is unavailable.',
+    };
+  }
 }
 
 const el = {

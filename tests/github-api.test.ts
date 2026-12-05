@@ -4,6 +4,7 @@ import {
   buildNoReplyEmail,
   commitFilesAtomically,
   fetchAuthenticatedUser,
+  toBase64Utf8,
 } from '../src/services/github-api.ts';
 import type { GitHubRepo, GitHubUser } from '../src/types/index.ts';
 
@@ -237,4 +238,11 @@ test('commitFilesAtomically retries with fresh ref when PATCH returns 422 non-fa
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('toBase64Utf8 encodes non-ASCII Unicode and emoji characters safely', () => {
+  const input = '// 🚀 解法: O(n) time';
+  const encoded = toBase64Utf8(input);
+  const decoded = Buffer.from(encoded, 'base64').toString('utf8');
+  assert.equal(decoded, input);
 });
