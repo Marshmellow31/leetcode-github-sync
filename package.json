@@ -1,6 +1,6 @@
 {
   "name": "leetcode-github-sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Chrome extension that logs in via GitHub and automatically commits accepted LeetCode solutions to your GitHub repository.",
   "private": true,
   "type": "module",

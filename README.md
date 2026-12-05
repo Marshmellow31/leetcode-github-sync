@@ -29,7 +29,7 @@ Inspired by [LeetSync](https://github.com/LeetSync/LeetSync).
 
 ### Option 1: Quick Install (Recommended — No Node.js Required)
 
-1. Download **`leetcode-github-sync-v1.0.0.zip`** from the [Latest Release](https://github.com/Marshmellow31/leetcode-github-sync/releases/latest).
+1. Download **`leetcode-github-sync-v1.0.1.zip`** from the [Latest Release](https://github.com/Marshmellow31/leetcode-github-sync/releases/latest).
 2. Unzip the downloaded file into a folder on your computer.
 3. Open Chrome (or Brave / Edge / Arc) and go to `chrome://extensions`.
 4. Enable **Developer mode** (toggle in the top-right corner).

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LeetCode GitHub Sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Log in via GitHub and automatically commit accepted LeetCode solutions to your repository so every solve counts on your GitHub graph.",
   "icons": {
     "16": "icons/icon16.png",
